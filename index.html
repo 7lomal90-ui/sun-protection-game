@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة مدرسة فرسان التعلم: أبطال الحماية من الشمس</title>
+    <!-- تحميل خط Cairo المناسب والواضح للأطفال من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* إعدادات الخط والألوان الأساسية */
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 50%, #fef08a 85%, #4ade80 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* حركات كرتونية مبهجة */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @keyframes pulse-scale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-2deg); }
+            40% { transform: translateX(10px) rotate(2deg); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+
+        @keyframes pop-in {
+            0% { opacity: 0; transform: scale(0.7); }
+            70% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes balloon-rise {
+            0% { transform: translateY(110vh) rotate(-5deg); opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(10deg); opacity: 0.9; }
+        }
+
+        .animate-float { animation: float 3.5s ease-in-out infinite; }
+        .animate-pulse-scale { animation: pulse-scale 2s ease-in-out infinite; }
+        .animate-spin-slow { animation: spin-slow 24s linear infinite; }
+        .animate-shake { animation: shake 0.5s ease-in-out; }
+        .animate-pop-in { animation: pop-in 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* أزرار ثلاثية الأبعاد طفولية */
+        .kid-btn {
+            transition: all 0.15s ease;
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18), 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        .kid-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        /* بطاقات الاختيارات */
+        .choice-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 0 #cbd5e1, 0 12px 24px rgba(0,0,0,0.08);
+        }
+        .choice-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 0 #fbbf24, 0 16px 30px rgba(251, 191, 36, 0.25);
+        }
+        .choice-card:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* لوحة القصاصات الورقية الاحتفالية */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* حركة البطل على الخريطة */
+        #map-hero {
+            transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* بالونات الاحتفال */
+        .balloon {
+            position: fixed;
+            bottom: -120px;
+            font-size: 3.5rem;
+            z-index: 95;
+            pointer-events: none;
+            animation: balloon-rise 6s ease-in forwards;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between text-slate-800">
+
+    <!-- كانفاس القصاصات الاحتفالية -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- حاوية البالونات -->
+    <div id="balloons-container"></div>
+
+    <!-- خلفية سحب وشمس زخرفية -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- سحب عائمة -->
+        <div class="absolute top-12 right-8 text-white/80 text-6xl md:text-8xl animate-float" style="animation-delay: 0s;">☁️</div>
+        <div class="absolute top-24 left-10 text-white/75 text-5xl md:text-7xl animate-float" style="animation-delay: 1.5s;">☁️</div>
+        <div class="absolute top-48 right-1/3 text-white/60 text-4xl md:text-6xl animate-float" style="animation-delay: 0.8s;">☁️</div>
+    </div>
+
+    <!-- الشريط العلوي (العنوان المصغر + النجوم + زر الصوت + زر الخريطة) -->
+    <header class="relative z-20 w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border-2 border-amber-300">
+            <span class="text-2xl md:text-3xl">☀️</span>
+            <span class="font-extrabold text-sm sm:text-base md:text-lg text-amber-600">مدرسة فرسان التعلم</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- عداد النجوم المكتسبة -->
+            <div id="stars-badge" class="hidden flex items-center gap-1.5 bg-amber-400 text-white px-4 py-2 rounded-full shadow-md border-2 border-white font-black text-base md:text-lg">
+                <span>⭐</span>
+                <span id="stars-count">0 / 5</span>
+            </div>
+
+            <!-- زر العودة للخريطة أثناء اللعب -->
+            <button id="btn-back-map" onclick="showMapScreen()" class="hidden kid-btn bg-sky-500 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-full border-2 border-white text-sm md:text-base flex items-center gap-1">
+                <span>🗺️</span>
+                <span>الخريطة</span>
+            </button>
+
+            <!-- زر تشغيل/كتم الصوت -->
+            <button id="btn-sound" onclick="toggleSound()" aria-label="التحكم بالصوت" class="kid-btn bg-white hover:bg-amber-50 text-amber-600 font-bold p-2.5 md:px-4 md:py-2 rounded-full border-2 border-amber-300 flex items-center gap-1.5">
+                <span id="sound-icon" class="text-xl md:text-2xl">🔊</span>
+                <span id="sound-label" class="hidden sm:inline text-sm font-extrabold">الصوت يعمل</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي التفاعلي -->
+    <main class="relative z-10 flex-grow flex items-center justify-center w-full max-w-5xl mx-auto px-4 py-4">
+
+        <!-- ========================================================= -->
+        <!-- 1. شاشة البداية (الترحيب) -->
+        <!-- ========================================================= -->
+        <section id="screen-welcome" class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 shadow-2xl border-4 border-amber-300 text-center animate-pop-in">
+            
+            <!-- رسم كرتوني مبهج للشمس البطل + أطفال فرسان التعلم -->
+            <div class="flex justify-center items-center gap-4 mb-4">
+                <div class="text-5xl sm:text-6xl animate-float" style="animation-delay: 0.4s;">👧🏻🧢</div>
+                
+                <!-- شخصية الشمس الكرتونية بـ SVG -->
+                <div class="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center animate-float">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg">
+                        <!-- أشعة الشمس الدوارة -->
+                        <g class="origin-center animate-spin-slow">
+                            <circle cx="100" cy="100" r="88" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="18 16" stroke-linecap="round"/>
+                        </g>
+                        <!-- وجه الشمس -->
+                        <circle cx="100" cy="105" r="62" fill="#facc15" stroke="#f59e0b" stroke-width="5"/>
+                        <!-- قبعة صيفية لطيفة -->
+                        <ellipse cx="100" cy="52" rx="68" ry="14" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+                        <path d="M62 52 C62 22, 138 22, 138 52 Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="3"/>
+                        <rect x="63" y="43" width="74" height="8" rx="4" fill="#fb7185"/>
+                        <!-- نظارة شمسية عصرية -->
+                        <rect x="62" y="88" width="32" height="22" rx="8" fill="#1e293b"/>
+                        <rect x="106" y="88" width="32" height="22" rx="8" fill="#1e293b"/>
+                        <line x1="94" y1="96" x2="106" y2="96" stroke="#1e293b" stroke-width="5"/>
+                        <!-- لمعة النظارة -->
+                        <line x1="68" y1="93" x2="76" y2="103" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="112" y1="93" x2="120" y2="103" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                        <!-- خدود وردية -->
+                        <circle cx="65" cy="118" r="7" fill="#fb7185" opacity="0.6"/>
+                        <circle cx="135" cy="118" r="7" fill="#fb7185" opacity="0.6"/>
+                        <!-- ابتسامة عريضة -->
+                        <path d="M80 124 Q100 144 120 124" fill="none" stroke="#9a3412" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div class="text-5xl sm:text-6xl animate-float" style="animation-delay: 0.9s;">👦🏻🕶️</div>
+            </div>
+
+            <!-- عنوان اللعبة -->
+            <div class="inline-block bg-gradient-to-l from-amber-400 via-orange-400 to-amber-500 text-white px-6 py-2 rounded-full text-sm sm:text-base font-extrabold mb-3 shadow">
+                🌟 مغامرة رياض الأطفال الصيفية 🌟
+            </div>
+            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-sky-700 leading-tight mb-5">
+                مغامرة مدرسة فرسان التعلم:
+                <span class="block text-orange-500 mt-1">أبطال الحماية من الشمس</span>
+            </h1>
+
+            <!-- صندوق الرسالة الترحيبية المطلوبة -->
+            <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-5 sm:p-6 mb-7 shadow-inner">
+                <p class="text-lg sm:text-2xl font-bold text-slate-700 leading-relaxed">
+                    “مرحبًا يا أبطال فرسان التعلم! هل أنتم مستعدون لخوض مغامرة الصيف؟ أمامكم خمس محطات مليئة بالتحديات، لنتعلم معًا كيف نحمي أنفسنا من أشعة الشمس!”
+                </p>
+            </div>
+
+            <!-- زر البدء الكبير -->
+            <button onclick="startGame()" class="kid-btn animate-pulse-scale bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white text-2xl sm:text-3xl font-black px-10 py-5 rounded-full border-4 border-white inline-flex items-center gap-3 cursor-pointer">
+                <span>ابدأ المغامرة</span>
+                <span class="text-3xl sm:text-4xl">🚀</span>
+            </button>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. شاشة خريطة المغامرة التفاعلية -->
+        <!-- ========================================================= -->
+        <section id="screen-map" class="hidden w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2.5rem] p-5 sm:p-8 shadow-2xl border-4 border-sky-300 text-center animate-pop-in">
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-700 mb-2">🗺️ خريطة مغامرة الصيف</h2>
+            <p id="map-instruction" class="text-base sm:text-xl font-bold text-orange-600 mb-4">
+                اضغط على المحطة المضيئة لبدء التحدي يا بطل!
+            </p>
+
+            <!-- لوحة الخريطة الصيفية المصورة -->
+            <div class="relative w-full h-[380px] sm:h-[430px] rounded-3xl overflow-hidden border-4 border-emerald-400 shadow-inner bg-gradient-to-b from-sky-200 via-emerald-100 to-amber-100">
+                
+                <!-- عناصر طبيعية صيفية في الخلفية -->
+                <div class="absolute top-3 left-5 text-5xl sm:text-6xl animate-spin-slow">☀️</div>
+                <div class="absolute top-6 right-10 text-4xl sm:text-5xl opacity-80">🌴</div>
+                <div class="absolute bottom-4 left-8 text-4xl sm:text-5xl opacity-85">🏖️</div>
+                <div class="absolute bottom-6 right-12 text-4xl sm:text-5xl opacity-85">🌳</div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-20">🌊</div>
+
+                <!-- مسار متعرج يربط المحطات الخمس باستخدام SVG -->
+                <svg viewBox="0 0 800 400" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+                    <!-- ظل المسار -->
+                    <path d="M 680 320 Q 560 350, 520 220 T 360 150 T 220 260 T 110 110" fill="none" stroke="#d97706" stroke-width="26" stroke-linecap="round" opacity="0.3"/>
+                    <!-- الطريق الرملي -->
+                    <path d="M 680 320 Q 560 350, 520 220 T 360 150 T 220 260 T 110 110" fill="none" stroke="#fde68a" stroke-width="20" stroke-linecap="round"/>
+                    <!-- خط منقط في المنتصف -->
+                    <path d="M 680 320 Q 560 350, 520 220 T 360 150 T 220 260 T 110 110" fill="none" stroke="#f97316" stroke-width="5" stroke-dasharray="12 12" stroke-linecap="round"/>
+                </svg>
+
+                <!-- حاوية أزرار المحطات الخمس على الخريطة -->
+                <div id="map-nodes-container" class="relative w-full h-full">
+                    <!-- يتم توليد المحطات الخمس ديناميكياً بالجافاسكريبت -->
+                </div>
+
+                <!-- شخصية البطل المتحركة على الخريطة -->
+                <div id="map-hero" class="absolute z-30 pointer-events-none -translate-x-1/2 -translate-y-full transition-all duration-700" style="left: 85%; top: 75%;">
+                    <div class="bg-white px-2.5 py-1 rounded-full shadow-lg border-2 border-orange-400 flex items-center gap-1 animate-bounce">
+                        <span class="text-2xl sm:text-3xl">🦸🏻‍♂️</span>
+                        <span class="text-xs font-black text-orange-600 hidden sm:inline">أنت هنا!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر الانتقال لشاشة التتويج عند إكمال جميع المحطات -->
+            <div id="map-finish-area" class="hidden mt-5">
+                <button onclick="showCelebrationScreen()" class="kid-btn animate-pulse-scale bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white text-xl sm:text-2xl font-black px-8 py-4 rounded-full border-4 border-white shadow-xl">
+                    🏆 استلم وسام بطل الحماية من الشمس! 🏆
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. شاشة المحطة التفاعلية (المحطات 1 إلى 5) -->
+        <!-- ========================================================= -->
+        <section id="screen-station" class="hidden w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2.5rem] p-5 sm:p-8 shadow-2xl border-4 border-amber-300 text-center animate-pop-in">
+            
+            <!-- رأس المحطة -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-amber-100">
+                <span id="station-badge" class="bg-sky-500 text-white font-black px-5 py-1.5 rounded-full text-base sm:text-lg shadow">
+                    المحطة 1 من 5
+                </span>
+                <h2 id="station-title" class="text-2xl sm:text-3xl font-black text-orange-600">
+                    محطة الملابس
+                </h2>
+                <span id="station-icon" class="text-3xl sm:text-4xl">👕</span>
+            </div>
+
+            <!-- السؤال البصري الواضح -->
+            <div class="bg-gradient-to-r from-sky-50 via-amber-50 to-sky-50 rounded-3xl p-4 sm:p-5 mb-6 border-2 border-sky-200">
+                <p id="station-question" class="text-xl sm:text-3xl font-black text-slate-800 leading-snug">
+                    اختاري الملابس المناسبة للشمس:
+                </p>
+            </div>
+
+            <!-- منطقة حقيبة الصيف التفاعلية (تظهر فقط في المحطة 5) -->
+            <div id="backpack-zone" class="hidden mb-6 bg-amber-100/80 border-3 border-dashed border-amber-500 rounded-3xl p-4">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <div id="backpack-visual" class="text-6xl sm:text-7xl transition-transform duration-300">🎒</div>
+                    <div class="text-center sm:text-right">
+                        <h3 class="text-lg sm:text-xl font-black text-amber-800">حقيبة أبطال الصيف</h3>
+                        <p class="text-sm sm:text-base font-bold text-amber-700">الأدوات التي جمعناها: <span id="bag-counter" class="text-emerald-600 font-black text-xl">0 / 4</span></p>
+                        <!-- عرض الأيقونات المجموعة داخل الحقيبة -->
+                        <div id="bag-collected-items" class="flex items-center justify-center sm:justify-start gap-2 mt-2 min-h-[44px]">
+                            <span class="text-slate-400 text-sm font-bold">اضغط على الأدوات الصحيحة لوضعها هنا...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شبكة الخيارات المصورة الكبيرة -->
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                <!-- يتم حقن بطاقات الخيارات هنا عبر الجافاسكريبت -->
+            </div>
+
+            <!-- صندوق الرسالة التشجيعية / التغذية الراجعة الفورية -->
+            <div id="feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-3xl border-3 text-lg sm:text-2xl font-extrabold transition-all">
+                <p id="feedback-text"></p>
+                <button id="btn-next-after-win" onclick="completeCurrentStation()" class="hidden mt-4 kid-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white text-xl sm:text-2xl font-black px-8 py-3.5 rounded-full border-3 border-white">
+                    رائع! ننتقل للمحطة التالية 🗺️⬅️
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. شاشة النهاية والاحتفال والتكريم -->
+        <!-- ========================================================= -->
+        <section id="screen-celebration" class="hidden w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 shadow-2xl border-4 border-amber-400 text-center animate-pop-in">
+            
+            <!-- وسام بطل الحماية من الشمس -->
+            <div class="relative inline-block mb-4 animate-float">
+                <div class="w-32 h-32 sm:w-40 sm:h-40 mx-auto bg-gradient-to-b from-amber-300 via-yellow-400 to-orange-500 rounded-full flex flex-col items-center justify-center border-4 border-white shadow-2xl">
+                    <span class="text-5xl sm:text-6xl">🏅</span>
+                    <span class="text-xs sm:text-sm font-black text-white bg-orange-600/80 px-3 py-0.5 rounded-full mt-1">وسام البطل</span>
+                </div>
+                <span class="absolute -top-2 -right-3 text-3xl sm:text-4xl animate-bounce">🌟</span>
+                <span class="absolute -bottom-1 -left-3 text-3xl sm:text-4xl animate-bounce" style="animation-delay: 0.3s;">🎉</span>
+            </div>
+
+            <!-- النجوم الخمس المكتملة -->
+            <div class="flex justify-center gap-2 text-3xl sm:text-4xl mb-4">
+                <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- نص النهاية المطلوب بالضبط وبشكل بارز -->
+            <div class="bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-100 border-3 border-amber-400 rounded-3xl p-5 sm:p-7 mb-6 shadow-md">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-orange-600 leading-relaxed">
+                    “أحسنتم يا أبطال مدرسة فرسان التعلم! لقد اجتزتم جميع التحديات وأصبحتم أبطال الحماية من الشمس”
+                </h2>
+            </div>
+
+            <!-- بطاقة الأسماء والمسميات في ختام اللعبة -->
+            <div class="bg-gradient-to-b from-sky-50 to-white border-3 border-sky-300 rounded-3xl p-5 sm:p-6 mb-7 shadow-inner max-w-2xl mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-amber-200 shadow-sm">
+                        <div class="text-2xl mb-1">👑</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-500">مديرة المدرسة</div>
+                        <div class="text-base sm:text-lg font-black text-sky-800 mt-0.5">أ. فهدة العجمي</div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-amber-200 shadow-sm">
+                        <div class="text-2xl mb-1">🌷</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-500">وكيلة المدرسة</div>
+                        <div class="text-base sm:text-lg font-black text-sky-800 mt-0.5">أ. إيلاف النفيعي</div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-amber-200 shadow-sm">
+                        <div class="text-2xl mb-1">💡</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-500">فكرة وتنفيذ</div>
+                        <div class="text-base sm:text-lg font-black text-orange-600 mt-0.5">أ. حصة السبيعي</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر إعادة المغامرة -->
+            <button onclick="resetGame()" class="kid-btn bg-gradient-to-b from-sky-400 to-sky-600 hover:from-sky-500 hover:to-sky-700 text-white text-xl sm:text-2xl font-black px-9 py-4 rounded-full border-4 border-white inline-flex items-center gap-3 cursor-pointer">
+                <span>إعادة المغامرة</span>
+                <span class="text-2xl sm:text-3xl">🔄</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- تذييل بسيط -->
+    <footer class="relative z-10 text-center py-2 text-xs sm:text-sm font-bold text-slate-700/80">
+        مغامرة مدرسة فرسان التعلم • أبطال الحماية من الشمس ☀️
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- المنطق البرمجي والمؤثرات الصوتية والبصرية -->
+    <!-- ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. محرك المؤثرات الصوتية المدمج (Web Audio API)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'الصوت يعمل';
+                initAudio();
+                playClickSound();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'الصوت مكتوم';
+            }
+        }
+
+        // صوت نقرة لطيفة
+        function playClickSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.09);
+        }
+
+        // صوت تشجيع لطيف عند المحاولة مرة أخرى (ليس مخيفاً للأطفال)
+        function playTryAgainSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(280, audioCtx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // صوت نغمة فوز مبهجة عند الإجابة الصحيحة
+        function playSuccessSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const startTime = audioCtx.currentTime + idx * 0.1;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.22, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.36);
+            });
+        }
+
+        // لحن احتفالي متكامل للنهاية
+        function playGrandCelebrationMusic() {
+            if (!soundEnabled) return;
+            initAudio();
+            const melody = [
+                { f: 523.25, d: 0.15, t: 0 },
+                { f: 523.25, d: 0.15, t: 0.18 },
+                { f: 523.25, d: 0.15, t: 0.36 },
+                { f: 659.25, d: 0.35, t: 0.55 },
+                { f: 587.33, d: 0.2,  t: 0.95 },
+                { f: 659.25, d: 0.2,  t: 1.2 },
+                { f: 783.99, d: 0.45, t: 1.45 },
+                { f: 1046.50, d: 0.6, t: 1.95 }
+            ];
+            melody.forEach(note => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                const start = audioCtx.currentTime + note.t;
+                osc.frequency.setValueAtTime(note.f, start);
+                gain.gain.setValueAtTime(0.24, start);
+                gain.gain.exponentialRampToValueAtTime(0.01, start + note.d);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(start);
+                osc.stop(start + note.d + 0.02);
+            });
+        }
+
+        // ==========================================
+        // 2. بيانات المحطات الخمس التفاعلية
+        // ==========================================
+        const stationsData = [
+            {
+                id: 1,
+                title: "محطة الملابس",
+                icon: "👕",
+                mapPos: { left: "84%", top: "78%" },
+                question: "اختاري الملابس المناسبة للشمس:",
+                type: "single",
+                options: [
+                    {
+                        id: "opt1",
+                        label: "ملابس قطنية خفيفة وفاتحة + قبعة",
+                        emoji: "👕🧢",
+                        bg: "from-sky-100 to-amber-100",
+                        correct: true,
+                        feedback: "أحسنت يا بطل! الملابس القطنية الفاتحة والقبعة تحمينا من حرارة الشمس! 🌟👏"
+                    },
+                    {
+                        id: "opt2",
+                        label: "معطف شتوي ثقيل وصوف",
+                        emoji: "🧥🧣",
+                        bg: "from-indigo-100 to-slate-200",
+                        correct: false,
+                        feedback: "هذا المعطف دافئ جداً للشتاء! هيا نختار ملابس خفيفة تناسب الصيف ☀️"
+                    },
+                    {
+                        id: "opt3",
+                        label: "ملابس داكنة وثقيلة",
+                        emoji: "🖤👖",
+                        bg: "from-slate-200 to-zinc-300",
+                        correct: false,
+                        feedback: "الألوان الداكنة والثقيلة تمتص حرارة الشمس! جرب اختيار ملابس فاتحة وخفيفة 👕"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "محطة الظل",
+                icon: "⛱️",
+                mapPos: { left: "65%", top: "52%" },
+                question: "أين نلعب عندما تكون الشمس قوية؟",
+                type: "single",
+                options: [
+                    {
+                        id: "opt1",
+                        label: "تحت المظلة أو ظل الشجرة الكبيرة",
+                        emoji: "🌳⛱️",
+                        bg: "from-emerald-100 to-teal-100",
+                        correct: true,
+                        feedback: "رائع! اللعب في الظل يحمينا من أشعة الشمس القوية ويجعلنا نستمتع بأمان! 🌳✨"
+                    },
+                    {
+                        id: "opt2",
+                        label: "في وسط الملعب تحت الشمس الحارقة مباشرة",
+                        emoji: "☀️🥵",
+                        bg: "from-orange-100 to-red-100",
+                        correct: false,
+                        feedback: "الشمس هنا قوية جداً! أين نجد مكاناً بارداً ومظللاً؟ 🌳"
+                    },
+                    {
+                        id: "opt3",
+                        label: "فوق سطح مكشوف بدون مظلة",
+                        emoji: "🏜️☀️",
+                        bg: "from-amber-100 to-orange-200",
+                        correct: false,
+                        feedback: "المكان المكشوف حار جداً! ابحث عن الظل الجميل لنلعب فيه ⛱️"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "محطة الماء",
+                icon: "💧",
+                mapPos: { left: "45%", top: "36%" },
+                question: "ماذا نشرب في الجو الحار؟",
+                type: "single",
+                options: [
+                    {
+                        id: "opt1",
+                        label: "الماء البارد والمنعش",
+                        emoji: "💧🥤",
+                        bg: "from-cyan-100 to-sky-200",
+                        correct: true,
+                        feedback: "ممتاز يا بطل! شرب الماء يروي عطشنا ويعطينا النشاط والحيوية في الصيف! 💧🎉"
+                    },
+                    {
+                        id: "opt2",
+                        label: "مشروبات غازية مليئة بالسكر",
+                        emoji: "🥫🍬",
+                        bg: "from-rose-100 to-pink-200",
+                        correct: false,
+                        feedback: "الماء هو سر النشاط والانتعاش في الصيف! جرب مرة أخرى 💧"
+                    },
+                    {
+                        id: "opt3",
+                        label: "مشروب ساخن جداً",
+                        emoji: "☕♨️",
+                        bg: "from-amber-100 to-red-100",
+                        correct: false,
+                        feedback: "المشروب الساخن لا يناسب الجو الحار! اختر المشروب الصحي والمنعش 💧"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "محطة الحماية",
+                icon: "🧴",
+                mapPos: { left: "28%", top: "62%" },
+                question: "كيف نحمي بشرتنا وعيوننا من الشمس؟",
+                type: "single",
+                options: [
+                    {
+                        id: "opt1",
+                        label: "وضع كريم واقي الشمس وارتداء النظارة الشمسية",
+                        emoji: "🧴🕶️",
+                        bg: "from-yellow-100 to-emerald-100",
+                        correct: true,
+                        feedback: "بطل حقيقي! واقي الشمس يحمي بشرتنا والنظارة الشمسية تحمي عيوننا الجميلة! 🧴🕶️🌟"
+                    },
+                    {
+                        id: "opt2",
+                        label: "الجلوس بدون أي حماية تحت الشمس",
+                        emoji: "🌞😵",
+                        bg: "from-orange-100 to-amber-200",
+                        correct: false,
+                        feedback: "نحتاج إلى درع يحمي بشرتنا وعيوننا من أشعة الشمس! 🧴🕶️"
+                    },
+                    {
+                        id: "opt3",
+                        label: "اللعب بالرمل فقط بدون واقي شمس",
+                        emoji: "🪣🏖️",
+                        bg: "from-amber-100 to-yellow-200",
+                        correct: false,
+                        feedback: "اللعب ممتع، لكن لا ننسى كريم واقي الشمس والنظارة لحمايتنا! جرب مرة أخرى 🧴"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "محطة حقيبة الصيف",
+                icon: "🎒",
+                mapPos: { left: "14%", top: "27%" },
+                question: "اجمعي أدوات الحماية المناسبة داخل حقيبة الصيف! (اختاري جميع الأدوات الصحيحة)",
+                type: "bag",
+                requiredCount: 4,
+                items: [
+                    { id: "hat", label: "قبعة شمسية", emoji: "🧢", correct: true },
+                    { id: "glasses", label: "نظارة شمسية", emoji: "🕶️", correct: true },
+                    { id: "gloves", label: "قفازات شتوية", emoji: "🧤", correct: false, wrongMsg: "القفازات الشتوية للبرد والثلج! نبحث عن أدوات الصيف ☀️" },
+                    { id: "water", label: "قارورة ماء", emoji: "🍶💧", correct: true },
+                    { id: "scarf", label: "وشاح صوف / مدفأة", emoji: "🧣🔥", correct: false, wrongMsg: "هذا يدفئنا في الشتاء! اختر أداة تحمينا من الشمس 🎒" },
+                    { id: "sunscreen", label: "كريم واقي الشمس", emoji: "🧴☀️", correct: true }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. حالة اللعبة والتنقل بين الشاشات
+        // ==========================================
+        let currentUnlockedStation = 0; // 0 إلى 4 (المحطة الحالية المتاحة)
+        let completedStations = [false, false, false, false, false];
+        let activeStationIndex = 0;
+        let collectedBagItems = [];
+        let stationSolved = false;
+
+        function switchScreen(screenId) {
+            const screens = ['screen-welcome', 'screen-map', 'screen-station', 'screen-celebration'];
+            screens.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            target.classList.remove('animate-pop-in');
+            void target.offsetWidth; // إعادة تشغيل الأنيميشن
+            target.classList.add('animate-pop-in');
+
+            // التحكم بأزرار الهيدر
+            const starsBadge = document.getElementById('stars-badge');
+            const backMapBtn = document.getElementById('btn-back-map');
+
+            if (screenId === 'screen-welcome') {
+                starsBadge.classList.add('hidden');
+                backMapBtn.classList.add('hidden');
+            } else if (screenId === 'screen-map') {
+                starsBadge.classList.remove('hidden');
+                backMapBtn.classList.add('hidden');
+            } else if (screenId === 'screen-station') {
+                starsBadge.classList.remove('hidden');
+                backMapBtn.classList.remove('hidden');
+            } else if (screenId === 'screen-celebration') {
+                starsBadge.classList.remove('hidden');
+                backMapBtn.classList.add('hidden');
+            }
+        }
+
+        function updateStarsHeader() {
+            const count = completedStations.filter(Boolean).length;
+            document.getElementById('stars-count').textContent = `${count} / 5`;
+        }
+
+        function startGame() {
+            initAudio();
+            playClickSound();
+            showMapScreen();
+        }
+
+        // ==========================================
+        // 4. عرض وتحديث خريطة المغامرة
+        // ==========================================
+        function showMapScreen() {
+            playClickSound();
+            switchScreen('screen-map');
+            renderMapNodes();
+        }
+
+        function renderMapNodes() {
+            const container = document.getElementById('map-nodes-container');
+            container.innerHTML = '';
+
+            stationsData.forEach((st, idx) => {
+                const isCompleted = completedStations[idx];
+                const isCurrent = idx === currentUnlockedStation && !isCompleted;
+                const isLocked = idx > currentUnlockedStation;
+
+                const btn = document.createElement('button');
+                btn.style.left = st.mapPos.left;
+                btn.style.top = st.mapPos.top;
+                btn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group focus:outline-none transition-transform duration-300 ${
+                    isLocked ? 'cursor-not-allowed opacity-75' : 'cursor-pointer hover:scale-110'
+                }`;
+
+                let circleStyle = '';
+                let statusBadge = '';
+
+                if (isCompleted) {
+                    circleStyle = 'bg-gradient-to-b from-amber-300 to-amber-500 border-white text-white shadow-lg';
+                    statusBadge = '<span class="absolute -top-2 -right-2 bg-emerald-500 text-white text-xs sm:text-sm w-7 h-7 rounded-full flex items-center justify-center border-2 border-white shadow">✅</span>';
+                } else if (isCurrent) {
+                    circleStyle = 'bg-gradient-to-b from-emerald-400 to-emerald-600 border-yellow-300 text-white shadow-xl animate-pulse-scale ring-4 ring-yellow-300/70';
+                    statusBadge = '<span class="absolute -top-3 -right-2 bg-orange-500 text-white text-xs font-black px-2 py-0.5 rounded-full border-2 border-white animate-bounce">العب!</span>';
+                } else {
+                    circleStyle = 'bg-slate-300 border-slate-100 text-slate-500 shadow';
+                    statusBadge = '<span class="absolute -top-2 -right-2 bg-slate-500 text-white text-xs w-7 h-7 rounded-full flex items-center justify-center border-2 border-white">🔒</span>';
+                }
+
+                btn.innerHTML = `
+                    <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 flex items-center justify-center text-3xl sm:text-4xl ${circleStyle}">
+                        ${st.icon}
+                        ${statusBadge}
+                    </div>
+                    <span class="mt-1.5 px-3 py-0.5 rounded-full text-xs sm:text-sm font-black shadow-sm border ${
+                        isCurrent ? 'bg-orange-500 text-white border-white' : 'bg-white/95 text-slate-800 border-slate-200'
+                    }">
+                        ${idx + 1}. ${st.title}
+                    </span>
+                `;
+
+                btn.onclick = () => {
+                    if (isLocked) {
+                        playTryAgainSound();
+                        document.getElementById('map-instruction').textContent = `أكمل المحطة رقم ${currentUnlockedStation + 1} أولاً يا بطل! 🌟`;
+                        return;
+                    }
+                    openStation(idx);
+                };
+
+                container.appendChild(btn);
+            });
+
+            // تحريك شخصية البطل على الخريطة إلى المحطة الحالية أو الأخيرة
+            const heroEl = document.getElementById('map-hero');
+            const targetIdx = Math.min(currentUnlockedStation, stationsData.length - 1);
+            heroEl.style.left = stationsData[targetIdx].mapPos.left;
+            heroEl.style.top = `calc(${stationsData[targetIdx].mapPos.top} - 32px)`;
+
+            // التحقق إذا اكتملت كل المحطات
+            const allDone = completedStations.every(Boolean);
+            const finishArea = document.getElementById('map-finish-area');
+            const mapInst = document.getElementById('map-instruction');
+            if (allDone) {
+                finishArea.classList.remove('hidden');
+                mapInst.textContent = "🎉 مذهل! لقد أنهيت جميع المحطات الخمس بنجاح!";
+            } else {
+                finishArea.classList.add('hidden');
+                mapInst.textContent = `اضغط على "${stationsData[currentUnlockedStation].title}" لبدء التحدي يا بطل!`;
+            }
+        }
+
+        // ==========================================
+        // 5. تشغيل المحطات التفاعلية (1 إلى 5)
+        // ==========================================
+        function openStation(index) {
+            playClickSound();
+            activeStationIndex = index;
+            stationSolved = false;
+            collectedBagItems = [];
+
+            const st = stationsData[index];
+            switchScreen('screen-station');
+
+            document.getElementById('station-badge').textContent = `المحطة ${st.id} من 5`;
+            document.getElementById('station-title').textContent = st.title;
+            document.getElementById('station-icon').textContent = st.icon;
+            document.getElementById('station-question').textContent = st.question;
+
+            // إخفاء صندوق التغذية الراجعة
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.add('hidden');
+            document.getElementById('btn-next-after-win').classList.add('hidden');
+
+            const optionsGrid = document.getElementById('options-grid');
+            const backpackZone = document.getElementById('backpack-zone');
+            optionsGrid.innerHTML = '';
+
+            if (st.type === 'single') {
+                // المحطات 1 إلى 4 (اختيار واحد صحيح من 3 بطاقات مصورة)
+                backpackZone.classList.add('hidden');
+                optionsGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6';
+
+                // خلط ترتيب الخيارات بذكاء أو عرضها بوضوح (نخلطها لتعزيز التفكير)
+                const shuffled = [...st.options].sort(() => Math.random() - 0.5);
+
+                shuffled.forEach(opt => {
+                    const card = document.createElement('button');
+                    card.className = `choice-card bg-gradient-to-b ${opt.bg} rounded-3xl p-5 sm:p-6 border-4 border-white flex flex-col items-center justify-between text-center cursor-pointer`;
+                    card.innerHTML = `
+                        <div class="text-6xl sm:text-7xl my-3 drop-shadow-sm">${opt.emoji}</div>
+                        <div class="text-lg sm:text-xl font-black text-slate-800 leading-snug bg-white/85 w-full py-3 px-2 rounded-2xl">
+                            ${opt.label}
+                        </div>
+                    `;
+
+                    card.onclick = () => handleSingleChoice(opt, card);
+                    optionsGrid.appendChild(card);
+                });
+
+            } else if (st.type === 'bag') {
+                // المحطة 5: تحدي حقيبة الصيف (جمع 4 أدوات صحيحة من أصل 6)
+                backpackZone.classList.remove('hidden');
+                updateBagUI();
+
+                optionsGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5';
+
+                st.items.forEach(item => {
+                    const card = document.createElement('button');
+                    card.id = `bag-item-${item.id}`;
+                    card.className = `choice-card bg-gradient-to-b from-white to-sky-50 rounded-3xl p-4 sm:p-5 border-4 border-sky-200 flex flex-col items-center justify-center text-center cursor-pointer`;
+                    card.innerHTML = `
+                        <div class="text-5xl sm:text-6xl mb-2">${item.emoji}</div>
+                        <div class="text-base sm:text-lg font-black text-slate-800">${item.label}</div>
+                    `;
+
+                    card.onclick = () => handleBagChoice(item, card, st);
+                    optionsGrid.appendChild(card);
+                });
+            }
+        }
+
+        // معالجة الإجابة في المحطات (1 - 4)
+        function handleSingleChoice(opt, cardElement) {
+            if (stationSolved) return;
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('btn-next-after-win');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-400', 'text-emerald-800', 'bg-amber-100', 'border-amber-400', 'text-amber-900', 'animate-shake', 'animate-pop-in');
+
+            if (opt.correct) {
+                stationSolved = true;
+                playSuccessSound();
+                launchConfetti(80);
+
+                cardElement.classList.add('ring-4', 'ring-emerald-500', 'scale-105');
+                fbBox.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800', 'animate-pop-in');
+                fbText.textContent = opt.feedback;
+                nextBtn.classList.remove('hidden');
+
+                // تغيير نص الزر في المحطة الأخيرة
+                if (activeStationIndex === stationsData.length - 1) {
+                    nextBtn.textContent = "هيا للاحتفال الكبير! 🏆🎉";
+                } else {
+                    nextBtn.textContent = "رائع! ننتقل للمحطة التالية 🗺️⬅️";
+                }
+            } else {
+                playTryAgainSound();
+                cardElement.classList.remove('animate-shake');
+                void cardElement.offsetWidth;
+                cardElement.classList.add('animate-shake', 'opacity-75');
+
+                fbBox.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900', 'animate-pop-in');
+                fbText.textContent = opt.feedback;
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        // معالجة الاختيارات في المحطة 5 (حقيبة الصيف)
+        function handleBagChoice(item, cardElement, station) {
+            if (stationSolved) return;
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('btn-next-after-win');
+
+            // تجاهل إذا تم اختيار العنصر الصحيح مسبقاً
+            if (collectedBagItems.some(i => i.id === item.id)) return;
+
+            fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-400', 'text-emerald-800', 'bg-amber-100', 'border-amber-400', 'text-amber-900', 'animate-pop-in');
+
+            if (item.correct) {
+                playClickSound();
+                collectedBagItems.push(item);
+
+                // تمييز البطاقة بأنها أُضيفت للحقيبة
+                cardElement.classList.remove('from-white', 'to-sky-50', 'border-sky-200');
+                cardElement.classList.add('bg-emerald-100', 'border-emerald-500', 'opacity-60', 'scale-95');
+                cardElement.innerHTML += `<span class="mt-1 text-xs font-black bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">في الحقيبة ✅</span>`;
+
+                // تحريك الحقيبة بفرح
+                const bagVisual = document.getElementById('backpack-visual');
+                bagVisual.classList.add('scale-125');
+                setTimeout(() => bagVisual.classList.remove('scale-125'), 300);
+
+                updateBagUI();
+
+                if (collectedBagItems.length === station.requiredCount) {
+                    stationSolved = true;
+                    playSuccessSound();
+                    launchConfetti(110);
+
+                    fbBox.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800', 'animate-pop-in');
+                    fbText.textContent = "أحسنت يا بطل! حقيبة الصيف جاهزة ومكتملة بأدوات الحماية من الشمس! 🎒🌟";
+                    nextBtn.textContent = "هيا للاحتفال والتتويج! 🏆🎉";
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    fbBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'animate-pop-in');
+                    fbText.textContent = `ممتاز! أضفنا (${item.label}) إلى الحقيبة! باقي ${station.requiredCount - collectedBagItems.length} أدوات 👏`;
+                }
+            } else {
+                playTryAgainSound();
+                cardElement.classList.remove('animate-shake');
+                void cardElement.offsetWidth;
+                cardElement.classList.add('animate-shake');
+
+                fbBox.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900', 'animate-pop-in');
+                fbText.textContent = item.wrongMsg;
+            }
+        }
+
+        function updateBagUI() {
+            document.getElementById('bag-counter').textContent = `${collectedBagItems.length} / 4`;
+            const container = document.getElementById('bag-collected-items');
+            if (collectedBagItems.length === 0) {
+                container.innerHTML = `<span class="text-slate-400 text-sm font-bold">اضغط على الأدوات الصحيحة لوضعها هنا...</span>`;
+            } else {
+                container.innerHTML = collectedBagItems.map(i => `
+                    <span class="bg-white border-2 border-emerald-400 rounded-2xl px-3 py-1 text-2xl shadow-sm animate-pop-in" title="${i.label}">
+                        ${i.emoji}
+                    </span>
+                `).join('');
+            }
+        }
+
+        // إتمام المحطة الحالية والعودة للخريطة أو الانتقال للاحتفال
+        function completeCurrentStation() {
+            completedStations[activeStationIndex] = true;
+            updateStarsHeader();
+
+            if (activeStationIndex === currentUnlockedStation && currentUnlockedStation < stationsData.length - 1) {
+                currentUnlockedStation++;
+            }
+
+            // إذا اكتملت كل المحطات، نذهب مباشرة لشاشة التتويج والاحتفال
+            if (completedStations.every(Boolean)) {
+                showCelebrationScreen();
+            } else {
+                showMapScreen();
+            }
+        }
+
+        // ==========================================
+        // 6. شاشة النهاية والاحتفال والبالونات
+        // ==========================================
+        function showCelebrationScreen() {
+            switchScreen('screen-celebration');
+            playGrandCelebrationMusic();
+            launchConfetti(180);
+            releaseBalloons();
+        }
+
+        function resetGame() {
+            playClickSound();
+            currentUnlockedStation = 0;
+            completedStations = [false, false, false, false, false];
+            activeStationIndex = 0;
+            collectedBagItems = [];
+            stationSolved = false;
+            updateStarsHeader();
+            switchScreen('screen-welcome');
+        }
+
+        function releaseBalloons() {
+            const container = document.getElementById('balloons-container');
+            container.innerHTML = '';
+            const emojis = ['🎈', '🎉', '⭐', '☀️', '🎈', '🌟', '🎈'];
+            for (let i = 0; i < 14; i++) {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.textContent = emojis[i % emojis.length];
+                b.style.left = `${Math.random() * 90 + 5}%`;
+                b.style.animationDuration = `${4 + Math.random() * 3}s`;
+                b.style.animationDelay = `${Math.random() * 1.5}s`;
+                container.appendChild(b);
+            }
+            setTimeout(() => { container.innerHTML = ''; }, 8000);
+        }
+
+        // ==========================================
+        // 7. نظام القصاصات الورقية الملونة (Confetti Canvas)
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(count = 100) {
+            const colors = ['#facc15', '#38bdf8', '#4ade80', '#fb923c', '#f43f5e', '#a855f7'];
+            for (let i = 0; i < count; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 12 + 6,
+                    h: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4
+                });
+            }
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiPieces.forEach((p, idx) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+
+                if (p.y > canvas.height + 20) {
+                    confettiPieces.splice(idx, 1);
+                }
+            });
+
+            if (confettiPieces.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+    </script>
+</body>
+</html>
